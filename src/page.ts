@@ -3,6 +3,7 @@ import type { Book, BookSort } from "./books.ts"
 export interface View {
   readonly query: string
   readonly sort?: BookSort
+  readonly undo?: { readonly title: string } | null
 }
 
 const escape = (text: string) =>
@@ -23,8 +24,9 @@ const sortControl = (sort: BookSort) => `<select class="sort">
 
 export const renderPage = (
   books: ReadonlyArray<Book>,
-  { query, sort = "title" }: View,
+  { query, sort = "title", undo = null }: View,
 ) => `
   <input class="search" value="${escape(query)}" placeholder="Search" />
   ${sortControl(sort)}
+  ${undo === null ? "" : `<p class="undo" role="status">Deleted ${escape(undo.title)}. <button data-undo>Undo</button></p>`}
   ${books.length === 0 ? "<p>Nothign here yet</p>" : `<ul>${books.map(card).join("")}</ul>`}`

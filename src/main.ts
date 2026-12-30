@@ -1,7 +1,8 @@
-import { deleteBook, setFinished, sortBooks, type BookSort } from "./books.ts"
+import { setFinished, sortBooks, type BookSort } from "./books.ts"
 import { renderPage } from "./page.ts"
 import { search } from "./search.ts"
 import { loadBooks, saveBooks } from "./storage.ts"
+import { removeBook, restoreBook, type UndoDelete } from "./undo.ts"
 
 const root = document.querySelector("#shelf")!
 
@@ -11,10 +12,28 @@ let query = ""
 
 let sort: BookSort = "title"
 
+let undo: UndoDelete | null = null
+
+let undoTimer: ReturnType<typeof setTimeout> | undefined
+
+const UNDO_MS = 10000
+
+const clearUndo = () => {
+  if (undoTimer !== undefined) clearTimeout(undoTimer)
+  undoTimer = undefined
+}
+
+const expireUndo = () => {
+  clearUndo()
+  undo = null
+  show()
+}
+
 const show = () => {
   root.innerHTML = renderPage(sortBooks(search(books, query), sort), {
     query,
     sort,
+    undo: undo === null ? null : { title: undo.book.title },
   })
 }
 
@@ -45,12 +64,29 @@ root.addEventListener("click", (event) => {
     return
   }
 
+  if (dataset["undo"] !== undefined) {
+    if (undo === null) return
+    clearUndo()
+    books = restoreBook(books, undo)
+    undo = null
+    saveBooks(books)
+    show()
+    return
+  }
+
   const id = dataset["delete"]
 
   if (id === undefined) return
 
-  books = deleteBook(books, Number(id))
+  const removed = removeBook(books, Number(id))
+
+  if (removed === null) return
+
+  books = removed.books
+  undo = removed.undo
   saveBooks(books)
+  clearUndo()
+  undoTimer = setTimeout(expireUndo, UNDO_MS)
   show()
 })
 
