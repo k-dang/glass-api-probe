@@ -1,6 +1,13 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { addBook, byTitle, deleteBook, setFinished } from "../src/books.ts"
+import {
+  addBook,
+  byRating,
+  byTitle,
+  deleteBook,
+  setFinished,
+  sortBooks,
+} from "../src/books.ts"
 import { toCsv } from "../src/export.ts"
 import { renderPage } from "../src/page.ts"
 import { search } from "../src/search.ts"
@@ -12,6 +19,7 @@ const dune = {
   cover: "covers/dune.jpg",
   added: "2026-01-02",
   finished: null,
+  rating: null,
 }
 
 const emma = {
@@ -21,6 +29,7 @@ const emma = {
   cover: null,
   added: "2026-01-03",
   finished: "2026-02-01",
+  rating: null,
 }
 
 const books = addBook(addBook([], emma), dune)
@@ -30,6 +39,43 @@ test("sorts by title", () => {
     byTitle(books).map(({ title }) => title),
     ["Dune", "Emma"],
   )
+})
+
+test("sorts by rating, highest first, unrated last, ties by title", () => {
+  const rated = [
+    { ...dune, title: "Dune", rating: null },
+    { ...emma, title: "Emma", rating: null },
+    { ...dune, title: "Beloved", rating: 5 },
+    { ...dune, title: "Atonement", rating: 5 },
+    { ...dune, title: "Circe", rating: 3 },
+    { ...dune, title: "Dracula", rating: 4 },
+  ]
+  assert.deepEqual(
+    byRating(rated).map(({ title }) => title),
+    ["Atonement", "Beloved", "Dracula", "Circe", "Dune", "Emma"],
+  )
+})
+
+test("sortBooks defaults to title and switches to rating", () => {
+  const rated = [
+    { ...dune, title: "Dune", rating: 2 },
+    { ...emma, title: "Emma", rating: 5 },
+  ]
+  assert.deepEqual(
+    sortBooks(rated, "title").map(({ title }) => title),
+    ["Dune", "Emma"],
+  )
+  assert.deepEqual(
+    sortBooks(rated, "rating").map(({ title }) => title),
+    ["Emma", "Dune"],
+  )
+})
+
+test("renders a title/rating sort control defaulting to title", () => {
+  const html = renderPage(books, { query: "" })
+  assert.match(html, /<option value="title" selected>Title<\/option>/)
+  const ratedHtml = renderPage(books, { query: "", sort: "rating" })
+  assert.match(ratedHtml, /<option value="rating" selected>Rating<\/option>/)
 })
 
 test("searches titles and authors", () => {

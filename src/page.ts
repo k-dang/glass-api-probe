@@ -1,7 +1,8 @@
-import type { Book } from "./books.ts"
+import type { Book, BookSort } from "./books.ts"
 
 export interface View {
   readonly query: string
+  readonly sort?: BookSort
 }
 
 const escape = (text: string) =>
@@ -15,6 +16,15 @@ const card = ({ id, author, notes, cover, finished }: Book) => `<li class="card"
     <button data-delete="${id}">Delete</button>
   </li>`
 
-export const renderPage = (books: ReadonlyArray<Book>, { query }: View) => `
+const sortControl = (sort: BookSort) => `<select class="sort">
+    <option value="title"${sort === "title" ? " selected" : ""}>Title</option>
+    <option value="rating"${sort === "rating" ? " selected" : ""}>Rating</option>
+  </select>`
+
+export const renderPage = (
+  books: ReadonlyArray<Book>,
+  { query, sort = "title" }: View,
+) => `
   <input class="search" value="${escape(query)}" placeholder="Search" />
+  ${sortControl(sort)}
   ${books.length === 0 ? "<p>Nothign here yet</p>" : `<ul>${books.map(card).join("")}</ul>`}`
