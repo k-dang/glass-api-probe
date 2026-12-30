@@ -1,4 +1,4 @@
-import { byTitle, deleteBook, setFinished } from "./books.ts"
+import { deleteBook, setFinished, sortBooks, type BookSort } from "./books.ts"
 import { renderPage } from "./page.ts"
 import { search } from "./search.ts"
 import { loadBooks, saveBooks } from "./storage.ts"
@@ -9,12 +9,24 @@ let books = loadBooks()
 
 let query = ""
 
+let sort: BookSort = "title"
+
 const show = () => {
-  root.innerHTML = renderPage(byTitle(search(books, query)), { query })
+  root.innerHTML = renderPage(sortBooks(search(books, query), sort), {
+    query,
+    sort,
+  })
 }
 
 root.addEventListener("input", (event) => {
-  query = (event.target as HTMLInputElement).value
+  const target = event.target as HTMLInputElement
+
+  if (target.matches(".sort")) {
+    sort = target.value as BookSort
+  } else {
+    query = target.value
+  }
+
   show()
 })
 
