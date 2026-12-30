@@ -11,6 +11,7 @@ import {
 import { toCsv } from "../src/export.ts"
 import { renderPage } from "../src/page.ts"
 import { search } from "../src/search.ts"
+import { removeBook, restoreBook } from "../src/undo.ts"
 
 const dune = {
   title: "Dune",
@@ -83,8 +84,36 @@ test("searches titles and authors", () => {
   assert.equal(search(books, "emma")[0]?.title, "Emma")
 })
 
+test("searches regardless of accents in titles and authors", () => {
+  const accented = [
+    addBook([], { ...dune, title: "Café", author: "René Garçon" })[0],
+  ]
+  assert.equal(search(accented, "cafe")[0]?.title, "Café")
+  assert.equal(search(accented, "Garcon")[0]?.author, "René Garçon")
+  assert.equal(search(accented, "CAFÉ")[0]?.title, "Café")
+})
+
 test("deletes a book", () => {
   assert.equal(deleteBook(books, 1).length, 1)
+})
+
+test("undo restores a deleted book with the same id and position", () => {
+  const shelf = [
+    { ...dune, id: 1, title: "Dune" },
+    { ...emma, id: 2, title: "Emma" },
+    { ...dune, id: 3, title: "Beloved" },
+  ]
+  const removed = removeBook(shelf, 2)
+  assert.ok(removed)
+  assert.deepEqual(removed.books.map(({ id }) => id), [1, 3])
+  assert.deepEqual(restoreBook(removed.books, removed.undo), shelf)
+})
+
+test("renders the undo affordance only while a delete can be undone", () => {
+  assert.doesNotMatch(renderPage(books, { query: "" }), /data-undo/)
+  const html = renderPage(books, { query: "", undo: { title: "Dune" } })
+  assert.match(html, /data-undo/)
+  assert.match(html, /Deleted Dune/)
 })
 
 test("exports every book", () => {
