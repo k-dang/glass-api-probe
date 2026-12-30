@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { addBook, byTitle, deleteBook } from "../src/books.ts"
+import { addBook, byTitle, deleteBook, setFinished } from "../src/books.ts"
 import { toCsv } from "../src/export.ts"
 import { renderPage } from "../src/page.ts"
 import { search } from "../src/search.ts"
@@ -47,4 +47,22 @@ test("exports every book", () => {
 
 test("shows each book", () => {
   assert.match(renderPage(books, { query: "" }), /covers\/dune\.jpg/)
+})
+
+test("marks a book as finished", () => {
+  const marked = setFinished(books, 1, "2026-12-30")
+  assert.equal(marked.find(({ id }) => id === 1)?.finished, "2026-12-30")
+  assert.deepEqual(marked.find(({ id }) => id === 2), books[1])
+})
+
+test("unmarks a finished book", () => {
+  const unmarked = setFinished(books, 2, null)
+  assert.equal(unmarked.find(({ id }) => id === 2)?.finished, null)
+  assert.deepEqual(unmarked.find(({ id }) => id === 1), books[0])
+})
+
+test("renders finished state and toggle button", () => {
+  const html = renderPage(setFinished(books, 1, "2026-12-30"), { query: "" })
+  assert.match(html, new RegExp(`data-finished="1">Mark not finished`))
+  assert.match(html, new RegExp(`data-finished="2">Mark finished`))
 })

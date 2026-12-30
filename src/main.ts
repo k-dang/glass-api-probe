@@ -1,4 +1,4 @@
-import { byTitle, deleteBook } from "./books.ts"
+import { byTitle, deleteBook, setFinished } from "./books.ts"
 import { renderPage } from "./page.ts"
 import { search } from "./search.ts"
 import { loadBooks, saveBooks } from "./storage.ts"
@@ -19,7 +19,21 @@ root.addEventListener("input", (event) => {
 })
 
 root.addEventListener("click", (event) => {
-  const id = (event.target as HTMLElement).dataset["delete"]
+  const dataset = (event.target as HTMLElement).dataset
+  const finishedId = dataset["finished"]
+
+  if (finishedId !== undefined) {
+    const book = books.find(({ id }) => id === Number(finishedId))
+    const finished = book && book.finished === null
+      ? new Date().toISOString().slice(0, 10)
+      : null
+    books = setFinished(books, Number(finishedId), finished)
+    saveBooks(books)
+    show()
+    return
+  }
+
+  const id = dataset["delete"]
 
   if (id === undefined) return
 

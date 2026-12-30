@@ -11,6 +11,7 @@ const card = ({ id, author, notes, cover, finished }: Book) => `<li class="card"
     <img class="cover" src="${escape(cover ?? "")}" alt="" />
     <span>${escape(author)}</span> <span>${escape(notes)}</span>
     <span>${finished === null ? "Not finished" : "Finished"}</span>
+    <button data-finished="${id}">${finished === null ? "Mark finished" : "Mark not finished"}</button>
     <button data-delete="${id}">Delete</button>
   </li>`
 

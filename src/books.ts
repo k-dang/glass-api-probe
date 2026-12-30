@@ -18,3 +18,9 @@ export const addBook = (books: ReadonlyArray<Book>, book: Omit<Book, "id">) => [
 
 export const deleteBook = (books: ReadonlyArray<Book>, id: number) =>
   books.filter((book) => book.id !== id)
+
+export const setFinished = (
+  books: ReadonlyArray<Book>,
+  id: number,
+  finished: string | null,
+) => books.map((book) => (book.id === id ? { ...book, finished } : book))
