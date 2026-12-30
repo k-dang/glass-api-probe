@@ -3,6 +3,7 @@ import type { Book, BookSort } from "./books.ts"
 export interface View {
   readonly query: string
   readonly sort?: BookSort
+  readonly finishedOnly?: boolean
   readonly undo?: { readonly title: string } | null
 }
 
@@ -24,9 +25,10 @@ const sortControl = (sort: BookSort) => `<select class="sort">
 
 export const renderPage = (
   books: ReadonlyArray<Book>,
-  { query, sort = "title", undo = null }: View,
+  { query, sort = "title", finishedOnly = false, undo = null }: View,
 ) => `
   <input class="search" value="${escape(query)}" placeholder="Search" />
   ${sortControl(sort)}
+  <label><input type="checkbox" class="finished-only"${finishedOnly ? " checked" : ""} /> Finished only</label>
   ${undo === null ? "" : `<p class="undo" role="status">Deleted ${escape(undo.title)}. <button data-undo>Undo</button></p>`}
   ${books.length === 0 ? "<p>Nothign here yet</p>" : `<ul>${books.map(card).join("")}</ul>`}`

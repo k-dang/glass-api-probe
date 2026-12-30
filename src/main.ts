@@ -1,4 +1,4 @@
-import { setFinished, sortBooks, type BookSort } from "./books.ts"
+import { finishedOnly, setFinished, sortBooks, type BookSort } from "./books.ts"
 import { renderPage } from "./page.ts"
 import { search } from "./search.ts"
 import { loadBooks, saveBooks } from "./storage.ts"
@@ -11,6 +11,8 @@ let books = loadBooks()
 let query = ""
 
 let sort: BookSort = "title"
+
+let onlyFinished = false
 
 let undo: UndoDelete | null = null
 
@@ -30,11 +32,16 @@ const expireUndo = () => {
 }
 
 const show = () => {
-  root.innerHTML = renderPage(sortBooks(search(books, query), sort), {
-    query,
-    sort,
-    undo: undo === null ? null : { title: undo.book.title },
-  })
+  const matches = search(books, query)
+  root.innerHTML = renderPage(
+    sortBooks(onlyFinished ? finishedOnly(matches) : matches, sort),
+    {
+      query,
+      sort,
+      finishedOnly: onlyFinished,
+      undo: undo === null ? null : { title: undo.book.title },
+    },
+  )
 }
 
 root.addEventListener("input", (event) => {
@@ -42,6 +49,8 @@ root.addEventListener("input", (event) => {
 
   if (target.matches(".sort")) {
     sort = target.value as BookSort
+  } else if (target.matches(".finished-only")) {
+    onlyFinished = target.checked
   } else {
     query = target.value
   }
