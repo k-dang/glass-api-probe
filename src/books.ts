@@ -6,6 +6,7 @@ export interface Book {
   readonly cover: string | null
   readonly added: string
   readonly finished: string | null
+  readonly rating: number | null
 }
 
 export const byTitle = (books: ReadonlyArray<Book>) =>

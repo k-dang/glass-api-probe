@@ -12,6 +12,7 @@ const dune = {
   cover: "covers/dune.jpg",
   added: "2026-01-02",
   finished: null,
+  rating: null,
 }
 
 const emma = {
@@ -21,6 +22,7 @@ const emma = {
   cover: null,
   added: "2026-01-03",
   finished: "2026-02-01",
+  rating: null,
 }
 
 const books = addBook(addBook([], emma), dune)
@@ -43,6 +45,14 @@ test("deletes a book", () => {
 
 test("exports every book", () => {
   assert.equal(toCsv(books).split("\n").length, 3)
+})
+
+test("exports ratings with empty cells when unrated", () => {
+  const rated = addBook(addBook([], dune), { ...emma, rating: 4 })
+  const rows = toCsv(rated).split("\n")
+  assert.equal(rows[0], '"Title","Author","Added","Author","Rating"')
+  assert.equal(rows[1], '"Dune","Frank Herbert","2026-01-02","Frank Herbert",""')
+  assert.equal(rows[2], '"Emma","Jane Austen","2026-01-03","Jane Austen","4"')
 })
 
 test("shows each book", () => {
