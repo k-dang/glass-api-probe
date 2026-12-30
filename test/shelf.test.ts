@@ -5,6 +5,7 @@ import {
   byRating,
   byTitle,
   deleteBook,
+  finishedOnly,
   setFinished,
   sortBooks,
 } from "../src/books.ts"
@@ -134,6 +135,44 @@ test("unmarks a finished book", () => {
   const unmarked = setFinished(books, 2, null)
   assert.equal(unmarked.find(({ id }) => id === 2)?.finished, null)
   assert.deepEqual(unmarked.find(({ id }) => id === 1), books[0])
+})
+
+test("keeps only finished books", () => {
+  assert.deepEqual(
+    finishedOnly(books).map(({ title }) => title),
+    ["Emma"],
+  )
+  assert.deepEqual(
+    finishedOnly(setFinished(books, 2, "2026-12-31")).map(({ title }) => title),
+    ["Emma", "Dune"],
+  )
+  assert.deepEqual(finishedOnly([]), [])
+})
+
+test("finished-only filter composes with search and sort", () => {
+  const shelf = [
+    { id: 1, ...dune, title: "Dune", finished: "2026-12-30", rating: 2 },
+    { id: 2, ...emma, title: "Emma", finished: "2026-12-30", rating: 5 },
+    { id: 3, ...dune, title: "Beloved", author: "Toni Morrison", finished: null, rating: 5 },
+  ]
+  assert.deepEqual(
+    sortBooks(
+      finishedOnly(search(shelf, "dune")),
+      "title",
+    ).map(({ title }) => title),
+    ["Dune"],
+  )
+  assert.deepEqual(
+    sortBooks(finishedOnly(search(shelf, "")), "rating").map(({ title }) => title),
+    ["Emma", "Dune"],
+  )
+})
+
+test("renders the finished-only control off by default", () => {
+  const html = renderPage(books, { query: "" })
+  assert.match(html, /<input type="checkbox" class="finished-only" \/> Finished only/)
+  const filtered = renderPage(books, { query: "", finishedOnly: true })
+  assert.match(filtered, /<input type="checkbox" class="finished-only" checked \/> Finished only/)
 })
 
 test("renders finished state and toggle button", () => {

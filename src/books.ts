@@ -20,6 +20,9 @@ export const byRating = (books: ReadonlyArray<Book>) =>
       (b.rating ?? 0) - (a.rating ?? 0) || a.title.localeCompare(b.title),
   )
 
+export const finishedOnly = (books: ReadonlyArray<Book>) =>
+  books.filter((book) => book.finished !== null)
+
 export const sortBooks = (books: ReadonlyArray<Book>, sort: BookSort) =>
   sort === "rating" ? byRating(books) : byTitle(books)
 
