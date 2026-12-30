@@ -1,4 +1,4 @@
-import { setFinished, sortBooks, type BookSort } from "./books.ts"
+import { setFinished, setRating, sortBooks, type BookSort } from "./books.ts"
 import { renderPage } from "./page.ts"
 import { search } from "./search.ts"
 import { loadBooks, saveBooks } from "./storage.ts"
@@ -69,6 +69,17 @@ root.addEventListener("click", (event) => {
     clearUndo()
     books = restoreBook(books, undo)
     undo = null
+    saveBooks(books)
+    show()
+    return
+  }
+
+  const rateId = dataset["rate"]
+
+  if (rateId !== undefined) {
+    const value = dataset["value"]
+    const rating = value === undefined || value === "" ? null : Number(value)
+    books = setRating(books, Number(rateId), rating)
     saveBooks(books)
     show()
     return
