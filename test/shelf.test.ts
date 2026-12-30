@@ -6,6 +6,7 @@ import {
   byTitle,
   deleteBook,
   setFinished,
+  setRating,
   sortBooks,
 } from "../src/books.ts"
 import { toCsv } from "../src/export.ts"
@@ -140,4 +141,28 @@ test("renders finished state and toggle button", () => {
   const html = renderPage(setFinished(books, 1, "2026-12-30"), { query: "" })
   assert.match(html, new RegExp(`data-finished="1">Mark not finished`))
   assert.match(html, new RegExp(`data-finished="2">Mark finished`))
+})
+
+test("rates a book and leaves others untouched", () => {
+  const rated = setRating(books, 1, 4)
+  assert.equal(rated.find(({ id }) => id === 1)?.rating, 4)
+  assert.deepEqual(rated.find(({ id }) => id === 2), books[1])
+})
+
+test("clears a book rating", () => {
+  const rated = setRating(books, 1, 3)
+  const cleared = setRating(rated, 1, null)
+  assert.equal(cleared.find(({ id }) => id === 1)?.rating, null)
+  assert.deepEqual(cleared.find(({ id }) => id === 2), books[1])
+})
+
+test("renders stars and rating controls", () => {
+  const unrated = renderPage(books, { query: "" })
+  assert.match(unrated, /data-stars="unrated">Unrated/)
+  assert.match(unrated, /data-rate="1" data-value="5"/)
+  assert.match(unrated, /data-rate="1" data-value="">Clear/)
+
+  const rated = renderPage(setRating(books, 1, 4), { query: "" })
+  assert.match(rated, /data-stars="4">★★★★☆/)
+  assert.match(rated, /data-stars="unrated">Unrated/)
 })

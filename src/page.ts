@@ -9,10 +9,27 @@ export interface View {
 const escape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;")
 
-const card = ({ id, author, notes, cover, finished }: Book) => `<li class="card">
+const STARS = [1, 2, 3, 4, 5]
+
+const stars = (rating: number | null) =>
+  rating === null
+    ? `<span class="stars" data-stars="unrated">Unrated</span>`
+    : `<span class="stars" data-stars="${rating}">${"★".repeat(rating)}${"☆".repeat(5 - rating)}</span>`
+
+const ratingControls = (id: number, rating: number | null) => `
+    <span class="rating">
+      ${STARS.map((value) =>
+        `<button data-rate="${id}" data-value="${value}"${rating === value ? " aria-pressed=\"true\"" : ""}>${value}</button>`,
+      ).join("")}
+      <button data-rate="${id}" data-value="">Clear</button>
+    </span>`
+
+const card = ({ id, author, notes, cover, finished, rating }: Book) => `<li class="card">
     <img class="cover" src="${escape(cover ?? "")}" alt="" />
     <span>${escape(author)}</span> <span>${escape(notes)}</span>
     <span>${finished === null ? "Not finished" : "Finished"}</span>
+    ${stars(rating)}
+    ${ratingControls(id, rating)}
     <button data-finished="${id}">${finished === null ? "Mark finished" : "Mark not finished"}</button>
     <button data-delete="${id}">Delete</button>
   </li>`

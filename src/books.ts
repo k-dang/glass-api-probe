@@ -36,3 +36,9 @@ export const setFinished = (
   id: number,
   finished: string | null,
 ) => books.map((book) => (book.id === id ? { ...book, finished } : book))
+
+export const setRating = (
+  books: ReadonlyArray<Book>,
+  id: number,
+  rating: number | null,
+) => books.map((book) => (book.id === id ? { ...book, rating } : book))
